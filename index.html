@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>टिक ट्याक टो - नेपाली</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: white;
+        }
+        .container {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 10px;
+            background-color: #34495e;
+            padding: 10px;
+            border-radius: 15px;
+        }
+        .cell {
+            background-color: #ecf0f1;
+            border: none;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .cell:hover {
+            background-color: #bdc3c7;
+            transform: scale(1.02);
+        }
+        .status {
+            margin: 20px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        button {
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #d35400;
+            transform: scale(1.05);
+        }
+        .winner {
+            color: #f1c40f;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>✨ टिक ट्याक टो ✨</h1>
+    <div class="board" id="board">
+        <!-- 3x3 grid Javascript बाट बनाइनेछ -->
+    </div>
+    <div class="status" id="status">तपाईंको पालो (X)</div>
+    <button id="resetBtn">नयाँ खेल सुरु गर्नुहोस्</button>
+</div>
+
+<script>
+    const boardElement = document.getElementById('board');
+    const statusElement = document.getElementById('status');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let board = ['', '', '', '', '', '', '', '', ''];
+    let currentPlayer = 'X';
+    let gameActive = true;
+
+    const winPatterns = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+    ];
+
+    function createBoard() {
+        boardElement.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('div');
+            cell.classList.add('cell');
+            cell.dataset.index = i;
+            cell.textContent = board[i];
+            cell.addEventListener('click', () => handleCellClick(i));
+            boardElement.appendChild(cell);
+        }
+    }
+
+    function handleCellClick(index) {
+        if (!gameActive || board[index] !== '') return;
+
+        board[index] = currentPlayer;
+        updateBoardUI();
+
+        if (checkWinner()) {
+            statusElement.innerHTML = `<span class="winner">🎉 खेलाडी ${currentPlayer} जित्नुभयो! 🎉</span>`;
+            gameActive = false;
+            return;
+        }
+
+        if (isDraw()) {
+            statusElement.textContent = "🤝 खेल बराबरी भयो! 🤝";
+            gameActive = false;
+            return;
+        }
+
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        statusElement.textContent = currentPlayer === 'X' ? "तपाईंको पालो (X)" : "अर्को खेलाडीको पालो (O)";
+    }
+
+    function updateBoardUI() {
+        const cells = document.querySelectorAll('.cell');
+        cells.forEach((cell, idx) => {
+            cell.textContent = board[idx];
+        });
+    }
+
+    function checkWinner() {
+        for (let pattern of winPatterns) {
+            const [a,b,c] = pattern;
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function isDraw() {
+        return board.every(cell => cell !== '');
+    }
+
+    function resetGame() {
+        board = ['', '', '', '', '', '', '', '', ''];
+        currentPlayer = 'X';
+        gameActive = true;
+        statusElement.textContent = "तपाईंको पालो (X)";
+        createBoard();
+    }
+
+    resetBtn.addEventListener('click', resetGame);
+    createBoard();
+</script>
+</body>
+</html>
